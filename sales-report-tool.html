@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ichimaru Kitchen 売上報告</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --accent: #c0392b;
+    --accent2: #e8b4a0;
+    --dark: #2c1810;
+    --mid: #7a5c4f;
+    --border: #e8ddd6;
+    --shadow: 0 4px 24px rgba(44,24,16,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); font-family: 'Noto Sans JP', sans-serif; color: var(--dark); min-height: 100vh; }
+
+  .header {
+    background: var(--dark); color: white; padding: 20px 32px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .header h1 { font-family: 'Playfair Display', serif; font-size: 20px; }
+  .header p { font-size: 11px; opacity: 0.5; margin-top: 2px; }
+
+  .container {
+    max-width: 1000px; margin: 0 auto; padding: 28px 20px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  }
+  @media (max-width: 700px) { .container { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card); border-radius: 14px; padding: 24px;
+    box-shadow: var(--shadow); border: 1px solid var(--border);
+  }
+  .panel-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+    color: var(--accent); margin-bottom: 18px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent2);
+  }
+
+  .form-group { margin-bottom: 14px; }
+  label { display: block; font-size: 11px; font-weight: 600; color: var(--mid); margin-bottom: 5px; letter-spacing: 0.05em; }
+
+  input, select {
+    width: 100%; padding: 9px 12px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    font-family: 'Noto Sans JP', sans-serif; font-size: 14px;
+    color: var(--dark); background: var(--bg); outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(192,57,43,0.08);
+    background: white;
+  }
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a5c4f' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 30px;
+  }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .menu-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+  .menu-table th {
+    font-size: 11px; font-weight: 600; color: var(--mid);
+    padding: 6px 8px; text-align: left; background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .menu-table th:last-child { text-align: center; }
+  .menu-table td { padding: 8px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .menu-table td:first-child { font-size: 13px; font-weight: 500; }
+  .menu-table td:nth-child(2) { font-size: 12px; color: var(--mid); white-space: nowrap; }
+  .menu-table td:last-child { text-align: center; }
+  .qty-input { width: 80px !important; padding: 7px 10px !important; text-align: center; }
+
+  hr.div { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+  .sec { font-size: 11px; font-weight: 700; color: var(--mid); letter-spacing: 0.08em; margin-bottom: 10px; display: block; }
+
+  .time-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  .preview-panel { position: sticky; top: 20px; }
+  .email-preview {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 18px; font-size: 13px; line-height: 1.9;
+    white-space: pre-wrap; color: var(--dark); min-height: 380px; word-break: break-all;
+  }
+
+  .copy-btn {
+    width: 100%; margin-top: 14px; padding: 13px;
+    background: var(--accent); color: white; border: none; border-radius: 10px;
+    font-family: 'Noto Sans JP', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.05em;
+    transition: background 0.2s, transform 0.1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .copy-btn:hover { background: #a93226; transform: translateY(-1px); }
+  .copy-btn.copied { background: #27ae60; }
+
+  .paypay-input { background: #fff8f0 !important; border-color: #f0a070 !important; }
+  .paypay-label { color: #c0392b !important; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>🍱</div>
+  <div>
+    <h1>Ichimaru Kitchen</h1>
+    <p>売上報告メール作成ツール — コクヨ出店</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- INPUT -->
+  <div class="panel">
+    <div class="panel-title">📝 入力フォーム</div>
+
+    <div class="row2">
+      <div class="form-group">
+        <label>担当者名</label>
+        <select id="name">
+          <option value="高村">高村</option>
+          <option value="堀口">堀口</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>日付</label>
+        <input type="date" id="date" />
+      </div>
+    </div>
+
+    <hr class="div">
+    <span class="sec">🍱 メニュー別 食数入力（ランキング自動）</span>
+
+    <table class="menu-table">
+      <thead>
+        <tr>
+          <th>メニュー</th>
+          <th>単価</th>
+          <th>食数</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>チキンハムライス</td>
+          <td>800円</td>
+          <td><input type="number" class="qty-input menu-qty" data-name="チキンハムライス" data-price="800" min="0" placeholder="0" /></td>
+        </tr>
+        <tr>
+          <td>チキンハムサラダ</td>
+          <td>900円</td>
+          <td><input type="number" class="qty-input menu-qty" data-name="チキンハムサラダ" data-price="900" min="0" placeholder="0" /></td>
+        </tr>
+        <tr>
+          <td>チキンハムMIX</td>
+          <td>1,000円</td>
+          <td><input type="number" class="qty-input menu-qty" data-name="チキンハムMIX" data-price="1000" min="0" placeholder="0" /></td>
+        </tr>
+        <tr>
+          <td>気まぐれメニュー</td>
+          <td>900円</td>
+          <td><input type="number" class="qty-input menu-qty" data-name="気まぐれメニュー" data-price="900" min="0" placeholder="0" /></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <hr class="div">
+    <span class="sec">🕐 時間別利用者</span>
+    <div class="time-row">
+      <div class="form-group">
+        <label>11時～（食）</label>
+        <input type="number" id="t11" min="0" placeholder="0" />
+      </div>
+      <div class="form-group">
+        <label>12時～（食）</label>
+        <input type="number" id="t12" min="0" placeholder="0" />
+      </div>
+      <div class="form-group">
+        <label>13時～（食）</label>
+        <input type="number" id="t13" min="0" placeholder="0" />
+      </div>
+    </div>
+
+    <hr class="div">
+    <span class="sec">👥 男女比率</span>
+    <div class="row2">
+      <div class="form-group">
+        <label>男（例：4）</label>
+        <input type="number" id="male" min="0" max="10" placeholder="4" />
+      </div>
+      <div class="form-group">
+        <label>女（例：6）</label>
+        <input type="number" id="female" min="0" max="10" placeholder="6" />
+      </div>
+    </div>
+
+    <hr class="div">
+    <span class="sec">💳 トピックス</span>
+    <div class="form-group">
+      <label class="paypay-label">PayPay金額（円）</label>
+      <input type="number" id="paypay" class="paypay-input" placeholder="例：63500" />
+    </div>
+    <div class="form-group">
+      <label>その他トピックス（任意）</label>
+      <input type="text" id="other_topics" placeholder="その他あれば入力" />
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="panel preview-panel">
+    <div class="panel-title">📧 メールプレビュー</div>
+    <div class="email-preview" id="preview"></div>
+    <button class="copy-btn" id="copyBtn" onclick="copyEmail()">
+      <span>📋</span><span>メール内容をコピー</span>
+    </button>
+  </div>
+
+</div>
+
+<script>
+  function formatDate(val) {
+    if (!val) return '　　　';
+    const d = new Date(val);
+    const days = ['日','月','火','水','木','金','土'];
+    return `${d.getMonth()+1}/${d.getDate()}(${days[d.getDay()]})`;
+  }
+
+  function generateEmail() {
+    const name = document.getElementById('name').value;
+    const date = formatDate(document.getElementById('date').value);
+    const t11 = document.getElementById('t11').value || '0';
+    const t12 = document.getElementById('t12').value || '0';
+    const t13 = document.getElementById('t13').value || '0';
+    const male = document.getElementById('male').value || '0';
+    const female = document.getElementById('female').value || '0';
+    const paypay = document.getElementById('paypay').value;
+    const other = document.getElementById('other_topics').value;
+
+    // Collect menu data
+    const menuInputs = document.querySelectorAll('.menu-qty');
+    let menuItems = [];
+    let totalSales = 0;
+    let totalMeals = 0;
+
+    menuInputs.forEach(el => {
+      const qty = parseInt(el.value) || 0;
+      const price = parseInt(el.dataset.price);
+      const menuName = el.dataset.name;
+      totalSales += qty * price;
+      totalMeals += qty;
+      menuItems.push({ name: menuName, price, qty });
+    });
+
+    // Sort by qty descending
+    const ranked = [...menuItems].sort((a, b) => b.qty - a.qty);
+
+    // Build ranking lines (top 3)
+    let rankingLines = '';
+    for (let i = 0; i < 3; i++) {
+      const pos = i + 1;
+      const item = ranked[i];
+      if (item && item.qty > 0) {
+        const priceStr = item.price.toLocaleString() + '円';
+        const spacer = item.price >= 1000 ? '' : ' ';
+        rankingLines += `${pos}位：メニュー名：${item.name}\n単価：${spacer}${priceStr}　　食数：${item.qty}食\n`;
+      } else {
+        rankingLines += `${pos}位：メニュー名：\n単価：　　　　食数：\n`;
+      }
+    }
+    rankingLines = rankingLines.trimEnd();
+
+    // Topics
+    let topicsLine = '';
+    if (paypay) topicsLine += `(PayPay¥${Number(paypay).toLocaleString()})`;
+    if (other) topicsLine += (topicsLine ? '\n' : '') + other;
+    if (!topicsLine) topicsLine = '　';
+
+    const email =
+`いつもお世話になっております。
+Ichimaru Kitchenの${name}です
+コクヨ出店の売上報告となります。
+
+==============
+日時：${date}
+出店名：Ichimaru Kitchen
+=====
+売上合計： ${totalSales.toLocaleString()}円
+=====
+食数：    ${totalMeals}食
+=====
+売上人気商品：
+${rankingLines}
+=====
+時間別利用者：
+11時～        ${t11}食
+12時～       ${t12}食
+13時～　   ${t13}食
+=====
+男女比率：　${male}:${female}
+===== 
+トピックス
+${topicsLine}`;
+
+    document.getElementById('preview').textContent = email;
+  }
+
+  function copyEmail() {
+    const text = document.getElementById('preview').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.classList.add('copied');
+      btn.innerHTML = '<span>✅</span><span>コピーしました！</span>';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = '<span>📋</span><span>メール内容をコピー</span>';
+      }, 2000);
+    });
+  }
+
+  document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', generateEmail);
+    el.addEventListener('change', generateEmail);
+  });
+
+  // Default today
+  const today = new Date();
+  document.getElementById('date').value = today.toISOString().split('T')[0];
+
+  generateEmail();
+</script>
+</body>
+</html>
